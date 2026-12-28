@@ -7,6 +7,15 @@ function NetworkSetTalkerProximity(range)
     _G.__lastProximity = range
 end
 
+_G.__registeredClientEvents = {}
+function RegisterNetEvent(eventName, callback)
+    _G.__registeredClientEvents[eventName] = callback
+end
+
+function TriggerClientEvent(eventName, target, ...)
+    _G.__lastClientEvent = { eventName = eventName, target = target, args = { ... } }
+end
+
 --- VoiceService self-loads its own shared/config.lua through these two
 --- natives (see VoiceService.loadOwnConfig) rather than reading the shared
 --- global Config, so the harness has to provide them. The spec sets

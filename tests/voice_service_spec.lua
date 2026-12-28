@@ -17,6 +17,7 @@ dofile(ROOT .. '/server/adapters/NativeAdapter.lua')
 dofile(ROOT .. '/server/adapters/PmaAdapter.lua')
 dofile(ROOT .. '/server/adapters/YacaAdapter.lua')
 dofile(ROOT .. '/server/adapters/SaltychatAdapter.lua')
+dofile(ROOT .. '/client/main.lua')
 dofile(ROOT .. '/server/services/VoiceService.lua')
 
 local tests, failures, passed = {}, {}, 0
@@ -29,12 +30,19 @@ local function eq(actual, expected, msg)
     end
 end
 
-test('setProximity calls the native talker-proximity native under the native adapter', function()
+test('native proximity targets the player client and applies the native there', function()
     VoiceService.setConfigForTests({ provider = 'native' })
 
     _G.__lastProximity = nil
+    _G.__lastClientEvent = nil
     VoiceService.setProximity(1, 15.0)
 
+    eq(_G.__lastClientEvent.eventName, 'oblsk_voice:client:setProximity')
+    eq(_G.__lastClientEvent.target, 1)
+    eq(_G.__lastClientEvent.args[1], 15.0)
+    eq(_G.__lastProximity, nil, 'server must not apply a client native locally')
+
+    _G.__registeredClientEvents['oblsk_voice:client:setProximity'](15.0)
     eq(_G.__lastProximity, 15.0)
 end)
 
@@ -62,7 +70,8 @@ test('an unknown Config.provider falls back to the native adapter', function()
     _G.__lastProximity = nil
     VoiceService.setProximity(1, 10.0)
 
-    eq(_G.__lastProximity, 10.0)
+    eq(_G.__lastClientEvent.target, 1)
+    eq(_G.__lastClientEvent.args[1], 10.0)
 end)
 
 
@@ -221,9 +230,11 @@ test('VoiceService ignores a colliding shared global Config from another plugin'
 
     _G.__saltyCalls = {}
     _G.__lastProximity = nil
+    _G.__lastClientEvent = nil
     VoiceService.setProximity(1, 9.0)
 
-    eq(_G.__lastProximity, 9.0, 'expected the native adapter, not the global Config\'s saltychat')
+    eq(_G.__lastClientEvent.target, 1, 'expected the native adapter, not the global Config\'s saltychat')
+    eq(_G.__lastClientEvent.args[1], 9.0)
     eq(#_G.__saltyCalls, 0, 'the colliding global Config must not reach VoiceService')
 end)
 
