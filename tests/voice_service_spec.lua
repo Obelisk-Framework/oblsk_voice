@@ -35,10 +35,10 @@ test('native proximity targets the player client and applies the native there', 
 
     _G.__lastProximity = nil
     _G.__lastClientEvent = nil
-    VoiceService.setProximity(1, 15.0)
+    VoiceService.setProximity(42, 15.0)
 
     eq(_G.__lastClientEvent.eventName, 'oblsk_voice:client:setProximity')
-    eq(_G.__lastClientEvent.target, 1)
+    eq(_G.__lastClientEvent.target, 42)
     eq(_G.__lastClientEvent.args[1], 15.0)
     eq(_G.__lastProximity, nil, 'server must not apply a client native locally')
 
@@ -67,7 +67,7 @@ end)
 test('an unknown Config.provider falls back to the native adapter', function()
     VoiceService.setConfigForTests({ provider = 'not-a-real-provider' })
 
-    _G.__lastProximity = nil
+    _G.__lastClientEvent = nil
     VoiceService.setProximity(1, 10.0)
 
     eq(_G.__lastClientEvent.target, 1)
@@ -229,7 +229,6 @@ test('VoiceService ignores a colliding shared global Config from another plugin'
     VoiceService.setConfigForTests(nil) -- nil = re-read shared/config.lua from disk
 
     _G.__saltyCalls = {}
-    _G.__lastProximity = nil
     _G.__lastClientEvent = nil
     VoiceService.setProximity(1, 9.0)
 
