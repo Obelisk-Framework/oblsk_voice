@@ -1,6 +1,6 @@
 -- core/modules/oblsk_voice/server/adapters/NativeAdapter.lua
 --- NativeAdapter - the safe default VoiceAdapter. Real proximity via the
---- bare game native (no external voice resource required). Radio channels
+--- bare game native on the addressed player's client. Radio channels
 --- and calls are no-ops: gameplay state still transitions normally, there
 --- is just no audio, so a server can run every plugin above VoiceService
 --- with zero voice resources installed and nothing breaks.
@@ -8,7 +8,10 @@
 NativeAdapter = {}
 
 function NativeAdapter.setProximity(source, range)
-    NetworkSetTalkerProximity(range)
+    local player = PlayerService.get(source)
+    if not player then return end
+
+    Obelisk.emitClient('oblsk_voice:client:setProximity', player, range)
 end
 
 function NativeAdapter.joinRadioChannel(source, channelId, slot) end
