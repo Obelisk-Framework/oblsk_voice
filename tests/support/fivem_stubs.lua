@@ -8,12 +8,30 @@ function NetworkSetTalkerProximity(range)
 end
 
 _G.__registeredClientEvents = {}
-function RegisterNetEvent(eventName, callback)
-    _G.__registeredClientEvents[eventName] = callback
+
+PlayerService = {
+    get = function(source)
+        if source == 999 then return nil end
+        return { getSource = function() return source end }
+    end,
+}
+
+Obelisk = {}
+function Obelisk.emitClient(eventName, player, ...)
+    local target
+    if player == -1 then
+        target = -1
+    elseif type(player) == 'table' and type(player.getSource) == 'function' then
+        target = player:getSource()
+    else
+        error('Obelisk.emitClient requires a Player recipient or -1', 2)
+    end
+
+    _G.__lastClientEvent = { eventName = eventName, target = target, args = { ... } }
 end
 
-function TriggerClientEvent(eventName, target, ...)
-    _G.__lastClientEvent = { eventName = eventName, target = target, args = { ... } }
+function Obelisk.onServer(eventName, callback)
+    _G.__registeredClientEvents[eventName] = callback
 end
 
 --- VoiceService self-loads its own shared/config.lua through these two

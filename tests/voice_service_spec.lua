@@ -46,6 +46,15 @@ test('native proximity targets the player client and applies the native there', 
     eq(_G.__lastProximity, 15.0)
 end)
 
+test('native proximity ignores sources with no registered Player', function()
+    VoiceService.setConfigForTests({ provider = 'native' })
+
+    _G.__lastClientEvent = nil
+    VoiceService.setProximity(999, 15.0)
+
+    eq(_G.__lastClientEvent, nil)
+end)
+
 test('joinRadioChannel/leaveRadioChannel are safe no-ops under the native adapter', function()
     VoiceService.setConfigForTests({ provider = 'native' })
 

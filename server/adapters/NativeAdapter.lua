@@ -8,7 +8,10 @@
 NativeAdapter = {}
 
 function NativeAdapter.setProximity(source, range)
-    TriggerClientEvent('oblsk_voice:client:setProximity', source, range)
+    local player = PlayerService.get(source)
+    if not player then return end
+
+    Obelisk.emitClient('oblsk_voice:client:setProximity', player, range)
 end
 
 function NativeAdapter.joinRadioChannel(source, channelId, slot) end
