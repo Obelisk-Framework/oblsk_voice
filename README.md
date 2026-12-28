@@ -51,3 +51,9 @@ than the bare global `Config`. This is deliberate: `core/fxmanifest.lua` globs
 every core/module/plugin shared script into one FXServer resource, so all of
 them share a single Lua global environment and the last `Config = {}` to load
 wins. Do not "simplify" this back to reading the global.
+
+## License
+
+The original code in this repository is licensed under the [Mozilla Public License 2.0](LICENSE).
+
+Obelisk Framework is a product by [LYROS LLC](https://lyros.ch).
