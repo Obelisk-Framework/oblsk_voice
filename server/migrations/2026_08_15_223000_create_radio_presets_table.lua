@@ -11,17 +11,25 @@ return {
     up = function()
         Schema.create('radio_presets', function(table)
             table:id()
-            table:integer('character_id'):index()
+            table:uuid('character_id'):index()
             table:string('frequency', 20)
             table:string('label', 100):nullable()
             table:timestamps()
         end)
 
         if Schema.hasTable('phone_radio_presets') then
-            Database.execute(
-                'INSERT INTO radio_presets (character_id, frequency, label, created_at, updated_at) '
-                .. 'SELECT character_id, frequency, label, created_at, updated_at FROM phone_radio_presets'
+            local existingPresets = Database.query(
+                'SELECT character_id, frequency, label, created_at, updated_at FROM phone_radio_presets'
             )
+            for _, preset in ipairs(existingPresets or {}) do
+                QueryBuilder.new('radio_presets'):insert({
+                    character_id = preset.character_id,
+                    frequency = preset.frequency,
+                    label = preset.label,
+                    created_at = preset.created_at,
+                    updated_at = preset.updated_at,
+                })
+            end
             print('[Migration] Copied existing rows from phone_radio_presets into radio_presets')
         end
 

@@ -10,7 +10,7 @@
 --- rather than trusted, since it always arrives from the client.
 RadioService = {}
 
---- @param characterId number
+--- @param characterId string
 --- @return table[] this character's saved presets, oldest first
 function RadioService.list(characterId)
     return QueryBuilder.new('radio_presets')
@@ -19,7 +19,7 @@ function RadioService.list(characterId)
         :get()
 end
 
---- @param characterId number
+--- @param characterId string
 --- @param attributes table { frequency, label }
 --- @return table|nil the created row, or nil if frequency is missing/blank
 function RadioService.create(characterId, attributes)
@@ -40,8 +40,8 @@ function RadioService.create(characterId, attributes)
 end
 
 --- Partial update, no-op if this preset does not belong to characterId.
---- @param characterId number
---- @param presetId number
+--- @param characterId string
+--- @param presetId string
 --- @param attributes table any subset of { frequency, label }
 function RadioService.update(characterId, presetId, attributes)
     local owned = QueryBuilder.new('radio_presets')
@@ -59,8 +59,8 @@ function RadioService.update(characterId, presetId, attributes)
 end
 
 --- No-op if this preset does not belong to characterId.
---- @param characterId number
---- @param presetId number
+--- @param characterId string
+--- @param presetId string
 function RadioService.delete(characterId, presetId)
     local owned = QueryBuilder.new('radio_presets')
         :where('id', presetId):where('character_id', characterId):first()
@@ -78,14 +78,14 @@ end
 --- Never persisted: only the saved presets above are real, durable state.
 local tuning = {} -- characterId -> { primary = {frequency, muted}|nil, secondary = {...}|nil }
 
---- @param characterId number
+--- @param characterId string
 --- @return table { primary = {frequency, muted}|nil, secondary = {...}|nil }
 function RadioService.getTuning(characterId)
     return tuning[characterId] or {}
 end
 
 --- Leaves the old frequency on this slot (if any), joins the new one, and
---- records it. @param source number @param characterId number
+--- records it. @param source number @param characterId string
 --- @param slot string 'primary'|'secondary' @param frequency string
 function RadioService.tune(source, characterId, slot, frequency)
     local state = tuning[characterId] or {}
@@ -100,7 +100,7 @@ function RadioService.tune(source, characterId, slot, frequency)
     state[slot] = { frequency = frequency, muted = false }
 end
 
---- @param source number @param characterId number @param slot string
+--- @param source number @param characterId string @param slot string
 function RadioService.untune(source, characterId, slot)
     local state = tuning[characterId]
     local current = state and state[slot]
